@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>포물선 탐구실: 마름모와 산술·기하평균</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F4F6FA; --sheet:#FFFFFF; --ink:#1B2240; --muted:#5A6377; --rule:#D6DEEB; --grid:#E7ECF4;
+  --navy:#23357F; --teal:#157A73; --red:#C4323B; --amber:#B5700F; --violet:#6A3FB0;
+  --ok:#157A5A; --okbg:#E3F4EC; --bad:#C4323B; --badbg:#FBE7E8; --fill:rgba(21,122,115,.14);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#11151F; --sheet:#171C29; --ink:#E5E9F3; --muted:#9AA3B8; --rule:#2A3348; --grid:#1E2536;
+    --navy:#9DB0FF; --teal:#52C6BC; --red:#FF7C82; --amber:#F2B55C; --violet:#C3A2FF;
+    --ok:#5FD3A2; --okbg:#173327; --bad:#FF7C82; --badbg:#3A1C22; --fill:rgba(82,198,188,.16);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#11151F; --sheet:#171C29; --ink:#E5E9F3; --muted:#9AA3B8; --rule:#2A3348; --grid:#1E2536;
+  --navy:#9DB0FF; --teal:#52C6BC; --red:#FF7C82; --amber:#F2B55C; --violet:#C3A2FF;
+  --ok:#5FD3A2; --okbg:#173327; --bad:#FF7C82; --badbg:#3A1C22; --fill:rgba(82,198,188,.16);
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  font-size:16.5px;line-height:1.7;word-break:keep-all;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Noto Serif KR","AppleMyungjo","Batang",serif;font-weight:700;line-height:1.35;margin:0}
+button{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 18px}
+
+header{padding:28px 0 18px}
+header h1{font-size:clamp(24px,3.6vw,34px)}
+header p{margin:6px 0 0;color:var(--muted);max-width:60ch}
+
+nav.map{display:flex;flex-wrap:wrap;gap:10px 22px;padding:12px 0 18px;border-bottom:1px solid var(--rule)}
+.chap{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chap b{font-family:"Noto Serif KR",serif;font-size:15px;font-weight:700}
+.dot{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--rule);background:var(--sheet);cursor:pointer;
+  font-size:13px;font-weight:600;display:inline-grid;place-items:center;padding:0}
+.dot.done{background:var(--teal);border-color:var(--teal);color:var(--sheet)}
+.dot.cur{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 22%,transparent)}
+.resetp{margin-left:auto;border:0;background:none;color:var(--muted);font-size:13px;cursor:pointer;text-decoration:underline}
+
+.layout{display:grid;grid-template-columns:1fr;gap:22px;padding:22px 0 70px}
+@media (min-width:980px){
+  .layout{grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:36px}
+  .figcol{position:sticky;top:calc(12px + env(safe-area-inset-top,0px));align-self:start}
+}
+.fig{background:var(--sheet);border:1px solid var(--rule);border-radius:14px;padding:12px}
+.fig svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+.ctrl{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px;color:var(--muted)}
+.ctrl input{flex:1;accent-color:var(--red)}
+.meas{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:1px;background:var(--sheet);
+  border:1px solid var(--rule);border-radius:10px;overflow:hidden;margin-top:10px;font-size:13px}
+.meas div{background:var(--sheet);padding:5px 10px}
+.meas span{color:var(--muted);display:block}
+.meas b{font-size:15.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.meashead{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px;color:var(--muted)}
+.meashead button{border:1px solid var(--rule);background:transparent;border-radius:7px;padding:1px 9px;font-size:13px;cursor:pointer}
+.hintdrag{font-size:13px;color:var(--muted);margin:6px 2px 0}
+
+.stephead .ch{color:var(--muted);font-size:14px}
+.stephead h2{font-size:clamp(22px,2.8vw,28px);margin:2px 0 8px}
+.intro{margin:0 0 14px;max-width:62ch}
+.intro .look{display:block;margin-top:8px;padding:8px 12px;border-radius:8px;background:var(--sheet);border:1px dashed var(--rule)}
+
+.task{background:var(--sheet);border:1px solid var(--rule);border-radius:14px;padding:16px 18px;margin:0 0 16px}
+.task.done{border-color:var(--ok)}
+.task .kind{font-size:13px;color:var(--muted);margin:0 0 2px}
+.task .q{margin:0 0 10px;font-weight:500}
+.lines p{margin:6px 0;font-family:"Noto Serif KR",serif;line-height:2.1}
+.blank{min-width:74px;padding:0 8px;height:30px;border:0;border-bottom:2px dashed var(--navy);background:color-mix(in srgb,var(--navy) 6%,transparent);
+  border-radius:6px 6px 0 0;cursor:pointer;font-family:"IBM Plex Sans KR",sans-serif;font-weight:600;font-size:15px;vertical-align:baseline;margin:0 2px}
+.blank.act{background:color-mix(in srgb,var(--red) 16%,transparent);border-bottom-color:var(--red)}
+.blank.ok{background:var(--okbg);border-bottom:2px solid var(--ok);color:var(--ok);cursor:default}
+.blank.bad{background:var(--badbg);border-bottom:2px solid var(--bad);color:var(--bad)}
+.bank{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 4px;padding-top:12px;border-top:1px solid var(--rule)}
+.chip{border:1.5px solid var(--rule);background:var(--paper);border-radius:999px;padding:3px 13px;cursor:pointer;font-weight:500;font-size:15px}
+.chip:hover{border-color:var(--navy)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{border:1.5px solid var(--navy);background:var(--navy);color:var(--sheet);border-radius:9px;padding:5px 16px;cursor:pointer;font-weight:600;font-size:15px}
+.btn.ghost{background:transparent;color:var(--navy)}
+.fb{margin-top:10px;font-size:15px}
+.fb .ok{color:var(--ok);font-weight:600}.fb .bad{color:var(--bad);font-weight:600}
+.explain{margin-top:10px;padding:10px 14px;border-left:3px solid var(--ok);background:var(--okbg);border-radius:0 8px 8px 0;font-size:15px}
+.hint{margin-top:10px;padding:8px 12px;border-left:3px solid var(--amber);background:color-mix(in srgb,var(--amber) 10%,transparent);border-radius:0 8px 8px 0;font-size:15px}
+
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:1.5px solid var(--rule);background:var(--paper);border-radius:10px;padding:8px 14px;cursor:pointer;font-size:15.5px}
+.opt:hover{border-color:var(--navy)}
+.opt.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok);font-weight:600}
+.opt.bad{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+
+.mwrap{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px 56px}
+.mcol{display:grid;gap:8px;align-content:start}
+.mi{position:relative;z-index:1;text-align:left;border:1.5px solid var(--rule);background:var(--paper);border-radius:10px;padding:7px 12px;cursor:pointer;font-size:14.5px;line-height:1.45}
+.mi.sel{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 20%,transparent)}
+.mi.paired{border-color:var(--navy)}
+.mi.ok{border-color:var(--ok);background:var(--okbg)}
+.mi.bad{border-color:var(--bad);background:var(--badbg)}
+.mlines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.mlines line{stroke-width:2.4;stroke-linecap:round}
+.mlines circle{stroke:none}
+@media (max-width:520px){.mwrap{gap:8px 30px}.mi{font-size:13.5px;padding:6px 9px}}
+
+.nextrow{display:flex;justify-content:space-between;gap:10px;margin-top:6px}
+.finish{padding:14px 18px;border-radius:12px;background:var(--okbg);color:var(--ok);font-weight:600;margin-bottom:14px}
+
+/* svg */
+.ln{fill:none;stroke-width:2.2;stroke-linecap:round;transition:opacity .3s}
+.el{transition:opacity .3s}
+.off{opacity:.12}.gone{opacity:0}
+.c-navy{stroke:var(--navy)}.c-teal{stroke:var(--teal)}.c-red{stroke:var(--red)}.c-amber{stroke:var(--amber)}.c-mu{stroke:var(--muted)}.c-violet{stroke:var(--violet)}
+.dash{stroke-dasharray:5 5}
+.lb{font-family:"IBM Plex Sans KR",sans-serif;font-size:15px;fill:var(--ink);font-weight:600}
+.lb.s{font-size:13px;font-weight:500}
+.lb.teal{fill:var(--teal)}.lb.red{fill:var(--red)}.lb.amber{fill:var(--amber)}.lb.navy{fill:var(--navy)}.lb.mu{fill:var(--muted)}.lb.violet{fill:var(--violet)}
+.pt{fill:var(--ink)}
+#hdl{cursor:grab;touch-action:none}
+#hdlring{fill:none;stroke:var(--red);stroke-width:2;stroke-dasharray:3 3}
+@media (prefers-reduced-motion:reduce){.ln,.el{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>포물선 탐구실: 마름모와 산술·기하평균</h1>
+    <p>그림 속 점 A를 끌어 움직이며 관찰하고, 빈칸 채우기와 연결하기로 성질을 하나씩 발견해 보세요. 식으로 쓰는 증명 대신, 이유를 골라 끼우면 돼요.</p>
+  </header>
+  <nav class="map" id="map" aria-label="단계 이동"></nav>
+</div>
+
+<div class="wrap layout">
+  <div class="figcol">
+    <div class="fig">
+      <svg id="svg" role="img" aria-label="포물선 그림"><g id="layer"></g></svg>
+      <p class="hintdrag">빨간 점선 고리가 있는 점 A를 끌거나, 아래 슬라이더로 움직여요. (그림은 p = 1)</p>
+      <div class="ctrl"><label for="rng" id="rnglabel">A 움직이기</label><input id="rng" type="range"></div>
+      <div class="meashead"><span>측정값 (A를 움직이며 무엇이 변하지 않는지 보세요)</span><button id="mtoggle" type="button">숨기기</button></div>
+      <div class="meas" id="meas" aria-live="polite"></div>
+    </div>
+  </div>
+  <main id="main"></main>
+</div>
+
+<script>
+(function(){
+/* ---------- constants for answers (same strings in bank & ans) ---------- */
+var XP='x₁ + p', XM='x₁ − p', NX='−x₁', X1='x₁', Y1='y₁', Y2h='y₁/2', P2='2p', P1='p',
+    XPY='(x₁ + p)y₁/4', XPY2='(x₁ + p)y₁/2', XPp='(x₁ + p)',
+    A='a', B='b', APB='a + b', AMB='a − b', AB4='4ab', AB2x='2ab', GM='√ab', GM2='2√ab', AM='(a + b)/2';
+
+var CH={1:'1장 포물선 속 마름모',2:'2장 초점현과 두 접선',3:'3장 종합'};
+
+var STEPS=[
+{ch:1,title:'네 변의 길이 재기',fig:'rh',show:['pts','sides','tan'],meas:['x1','y1','AB','AF','CF','BC'],
+ intro:'포물선 y² = 4px 위의 점 A(x₁, y₁)에서 준선에 내린 수선의 발을 B, A에서 그은 접선이 x축과 만나는 점을 C, 초점을 F라고 해요.',
+ look:'A를 이리저리 움직이면서 측정값의 AB, AF, CF, BC를 비교해 보세요. 무엇이 항상 같나요?',
+ tasks:[
+  {type:'blank',q:'네 변의 길이를 x₁, p로 나타내 보세요.',
+   lines:['B(−p, y₁)이므로 AB = {0}','포물선의 정의에 의해 AF = AB = {1}','접선 y₁y = 2p(x + x₁)에 y = 0을 넣으면 C의 x좌표는 {2}','그래서 CF = {3}'],
+   ans:[XP,XP,NX,XP],bank:[XP,XM,NX,X1,P2,Y1],
+   hint:'B는 준선 x = −p 위, C와 F는 x축 위에 있어요. 두 점 사이 거리는 x좌표의 차이예요.',
+   explain:'AB, AF, CF가 모두 x₁ + p예요. 측정값을 보면 BC도 항상 같죠? 네 변이 모두 같아요.'},
+  {type:'choice',q:'AB와 CF 사이의 관계로 옳은 것은?',
+   opts:['AB ∥ CF 이고 AB = CF','AB ⊥ CF','AB = 2 × CF'],ans:0,
+   explain:'AB와 CF는 둘 다 x축과 평행하고 길이도 x₁ + p로 같아요. 한 쌍의 대변이 평행하고 길이가 같으니 □ABCF는 평행사변형이에요.'}
+ ]},
+{ch:1,title:'어떤 사각형일까?',fig:'rh',show:['pts','sides','len'],meas:['AB','AF','angBAF'],
+ intro:'중2 때 배운 사각형의 조건으로 □ABCF의 정체를 밝혀 봐요.',
+ look:'∠BAF 측정값을 보면서 A를 움직여 보세요. 90°가 되는 곳이 있을까요?',
+ tasks:[
+  {type:'match',q:'왼쪽의 조건과 오른쪽의 사각형을 연결하세요.',
+   left:['AB ∥ CF 이고 AB = CF','평행사변형에서 이웃한 두 변 AB = AF','마름모에서 한 내각이 90°'],
+   right:['마름모','직사각형','정사각형','평행사변형'],pairs:[3,0,2],
+   explain:'□ABCF는 언제나 마름모예요. 이웃한 변이 같은 이유는 “포물선의 정의(AF = AB)” 한 줄이면 충분해요.'},
+  {type:'choice',q:'A를 움직여 □ABCF가 정사각형이 되는 위치를 찾아보세요. 이때 A의 좌표는?',
+   opts:['(p, p)','(p, 2p)','(2p, 2p)','(4p, 4p)'],ans:1,
+   explain:'∠BAF = 90°이려면 AF가 x축에 수직, 즉 x₁ = p예요. 그러면 y₁ = 2p. 이 점은 통경(초점을 지나고 x축에 수직인 현)의 끝점이에요. 2장 마지막에 다시 나와요!'}
+ ]},
+{ch:1,title:'대각선의 비밀',fig:'rh',show:['pts','sides','len','tan','BF','P'],meas:['y1','Pc','angAPF'],
+ intro:'마름모의 두 대각선은 A에서의 접선 AC와 선분 BF예요. 둘이 만나는 점을 P라고 해요.',
+ look:'A를 움직여도 P는 늘 어떤 선 위에 있어요. P의 좌표와 y₁을 비교해 보세요.',
+ tasks:[
+  {type:'blank',q:'빈칸을 채워 대각선의 성질을 완성하세요.',
+   lines:['AC와 BF는 마름모의 대각선이므로 서로를 {0}한다.','그래서 ∠APF = {1}°','P는 BF의 중점: B(−p, y₁), F(p, 0) → P = ({2}, {3})','P의 x좌표가 0이므로 P는 항상 {4} 위에 있다.'],
+   ans:['수직이등분','90','0',Y2h,'y축'],bank:['수직이등분','평행','90','60','0',P1,Y2h,Y1,'y축','x축','준선'],
+   hint:'마름모의 대각선 성질을 떠올려 보세요. 중점의 좌표는 두 점 좌표의 평균이에요.',
+   explain:'접선 AC는 선분 BF의 수직이등분선이에요. 그래서 접선은 ∠BAF를 이등분하고, y축과 (0, y₁/2)에서 만나요.'},
+  {type:'choice',q:'그렇다면 A에서의 접선의 y절편은?',opts:[Y1,Y2h,X1,P1],ans:1,
+   explain:'식으로도 확인: y₁y = 2p·x₁ 에서 y = 2px₁/y₁, 그런데 y₁² = 4px₁이므로 y = y₁/2. 마름모로 본 결과와 같아요.'}
+ ]},
+{ch:1,title:'색칠한 삼각형의 넓이',fig:'rh',show:['pts','sides','len','tan','BF','P','tri','height'],meas:['x1','y1','area','triAPF'],
+ intro:'연구회에서 본 문제 유형이에요. 색칠한 △APF의 넓이를 식 계산 없이 마름모로 구해 봐요.',
+ look:'측정값에서 □ABCF 넓이와 △APF 넓이의 비율을 A를 움직이며 확인해 보세요.',
+ tasks:[
+  {type:'blank',q:'빈칸을 채우세요.',
+   lines:['□ABCF = (밑변 CF) × (높이) = {0} × {1}','두 대각선이 마름모를 합동인 직각삼각형 {2}개로 나누므로','△APF = □ABCF × {3} = {4}'],
+   ans:[XPp,Y1,'4','1/4',XPY],bank:[XPp,X1,Y1,Y2h,'2','4','1/2','1/4',XPY,XPY2],
+   hint:'마름모의 높이는 A의 y좌표예요. 대각선 두 개가 마름모를 몇 조각으로 자르나요?',
+   explain:'△APF = (x₁ + p)y₁/4. 대수적으로 좌표를 구해 넓이를 계산하는 것보다 훨씬 빨라요.'},
+  {type:'choice',q:'포물선 y² = 4x (p = 1) 위의 점 A(4, 4)일 때 △APF의 넓이는? (슬라이더로 y₁ = 4에 맞춰 확인해 보세요)',
+   opts:['4','5','10','20'],ans:1,explain:'(4 + 1) × 4 ÷ 4 = 5'}
+ ]},
+{ch:1,title:'변형 문제 찾기',fig:'rh',show:['pts','sides','len','tan','BF','P','tri4'],meas:['area','triAPF'],
+ intro:'마름모 안의 직각삼각형 네 개는 모두 합동이에요. 문제에서는 설명만 달라지죠.',
+ tasks:[
+  {type:'match',q:'삼각형을 설명하는 말과 삼각형을 연결하세요.',
+   left:['포물선 위의 점, 초점, y축 위의 점','포물선 위의 점, 준선 위의 점, y축 위의 점','초점, 접선의 x절편, y축 위의 점','준선 위의 점, 접선의 x절편, y축 위의 점'],
+   right:['△CPB','△APF','△CPF','△APB'],pairs:[1,3,2,0],
+   explain:'A는 포물선 위, B는 준선 위, C는 접선의 x절편, F는 초점, P는 y축 위의 점이에요.'},
+  {type:'blank',q:'네 삼각형의 넓이는?',lines:['네 삼각형은 모두 합동이므로 넓이는 모두 {0}'],ans:[XPY],bank:[XPY,XPY2,'(x₁ + p)y₁'],
+   explain:'어떤 삼각형이 나와도 “마름모 넓이의 ¼”로 바로 해결돼요.'}
+ ]},
+{ch:2,title:'길이 구해 보기',fig:'fc',show:['chord','perp','pts','tri'],meas:['a','b','AB','BB2','AB2','gm'],
+ intro:'이번에는 초점 F를 지나는 직선이 포물선과 A, B에서 만나요. A′, B′은 준선에 내린 수선의 발, a = AF, b = BF예요. B″은 B에서 수평선, A에서 수직선을 그어 만난 점이에요.',
+ look:'A′B′(= AB″)과 2√ab 측정값을 비교해 보세요.',
+ tasks:[
+  {type:'blank',q:'빈칸에 알맞은 길이를 넣으세요.',
+   lines:['AF = AA′ = {0}  (포물선의 정의)','AB = AF + FB = {1}','BB″ = AA′ − BB′ = {2}','AB″² = (a + b)² − (a − b)² = {3}','A′B′ = AB″ = {4}','M이 A′B′의 중점이면 MA′ = MB′ = {5}'],
+   ans:[A,APB,AMB,AB4,GM2,GM],bank:[A,B,APB,AMB,AB2x,AB4,GM,GM2,AM],
+   hint:'직각삼각형 ABB″에서 빗변은 AB예요. 피타고라스 정리를 쓰세요.',
+   explain:'준선 위의 선분 A′B′의 길이가 2√ab예요. 기하평균 √ab가 여기서 처음 등장해요.'}
+ ]},
+{ch:2,title:'각의 크기 알아보기',fig:'fc',show:['chord','perp','pts','fab','M','circM'],meas:['angA1FB1','MF','gm'],
+ intro:'△A′FB′의 한 각 ∠A′FB′이 몇 도인지 알아봐요. 핵심은 이등변삼각형과 엇각이에요.',
+ look:'∠A′FB′ 측정값이 A를 움직여도 변하나요?',
+ tasks:[
+  {type:'match',q:'원인과 결과를 연결하세요.',
+   left:['AA′ = AF','AA′ ∥ x축','FA′, FB′가 각각 ∠AFO, ∠BFO를 이등분','M은 직각삼각형 A′FB′ 빗변의 중점'],
+   right:['∠A′FB′ = 90°','△AA′F는 이등변삼각형','MF = MA′ = MB′ = √ab','∠AA′F와 엇각이 같다'],pairs:[1,3,0,2],
+   explain:'이등변삼각형의 두 밑각 + 엇각 → FA′는 ∠AFO의 이등분선. B 쪽도 같아요.'},
+  {type:'blank',q:'각의 크기를 구해 보세요.',lines:['A, F, B가 한 직선 위이므로 ∠AFO + ∠BFO = {0}°','∠A′FB′ = ½ × 180° = {1}°'],
+   ans:['180','90'],bank:['45','90','120','180','360'],
+   explain:'∠A′FB′ = 90°이므로 M은 △A′FB′의 외심이고, MF = √ab예요.'}
+ ]},
+{ch:2,title:'두 접선 찾기',fig:'fc',show:['pts','M','MF','tan','kite','raF2','perp'],meas:['angAFM','MF','gm'],
+ intro:'M에서 A로 그은 직선이 정말 A에서의 접선인지 확인해 봐요. 색칠한 두 삼각형 △AA′M, △AFM을 비교해요.',
+ look:'∠AFM 측정값을 확인해 보세요.',
+ tasks:[
+  {type:'blank',q:'합동을 이용해 빈칸을 채우세요.',
+   lines:['AA′ = AF,  MA′ = {0},  AM은 공통','→ △AA′M ≡ △AFM ({1} 합동)','대응각: ∠AFM = ∠AA′M = {2}°','AM은 ∠A′AF의 {3}이고, 이것이 바로 A에서의 {4}이다.'],
+   ans:['MF','SSS','90','이등분선','접선'],bank:['MF','MB′','SSS','SAS','ASA','60','90','이등분선','수선','중선','접선'],
+   hint:'2단계에서 MF = MA′ = √ab였어요. 세 변이 같으면 어떤 합동인가요?',
+   explain:'A와 B에서의 접선이 모두 M을 지나요. 즉 두 접선의 교점은 준선 위의 점 M이에요. 덤으로 MF ⊥ AB도 알게 됐어요.'},
+  {type:'choice',q:'색칠한 □AA′MF는 어떤 사각형일까요?',
+   opts:['마름모','연꼴 (이웃한 두 변끼리 길이가 같은 사각형)','평행사변형','직사각형'],ans:1,
+   explain:'AA′ = AF, MA′ = MF인 연꼴이에요. 1장의 마름모 ABCF와 비교해 보세요. 두 도형 모두 A에서의 접선이 대각선이고, 이 접선은 선분 A′F의 수직이등분선이에요. 같은 성질이 다른 모양으로 나타난 거예요.'}
+ ]},
+{ch:2,title:'∠AMB는 몇 도?',fig:'fc',show:['chord','perp','pts','tan','M','C','MC','circC','raM'],meas:['AB','MC','angAMB','m1m2'],
+ intro:'C는 AB의 중점이에요. 사다리꼴 AA′B′B와 중점연결정리를 이용해요.',
+ look:'MC와 AB의 절반을 비교해 보세요. 두 접선 기울기의 곱 m₁m₂도 확인해 보세요.',
+ tasks:[
+  {type:'blank',q:'빈칸을 채우세요.',
+   lines:['M, C는 사다리꼴 AA′B′B의 두 다리의 {0}이므로','MC = (AA′ + BB′)/2 = {1}','CA = CB = CM 이므로 C는 △AMB의 {2}','AB가 외접원의 지름이므로 ∠AMB = {3}°'],
+   ans:['중점',AM,'외심','90'],bank:['중점','수선의 발',AM,GM,APB,'외심','내심','무게중심','60','90','180'],
+   hint:'사다리꼴의 중점연결정리: 두 다리의 중점을 이은 선분 = (윗변 + 아랫변)/2',
+   explain:'두 접선은 서로 수직이에요. 원 위의 점 M에서 지름 AB를 보는 각이 90°이기 때문이에요.'},
+  {type:'choice',q:'두 접선의 기울기를 m₁, m₂라 하면 m₁m₂는?',opts:['0','1','−1','p'],ans:2,
+   explain:'A를 어떻게 움직여도 m₁m₂ = −1, M의 x좌표 = −p. “두 접선은 수직이고, 교점은 준선 위”가 완성됐어요.'}
+ ]},
+{ch:2,title:'산술·기하평균 발견',fig:'fc',show:['chord','pts','M','C','MF','MC','raF2','raM','circC'],meas:['gm','MF','MC'],
+ intro:'직각삼각형 AMB에서 M으로부터 빗변 AB까지 그은 두 선분 MF와 MC를 비교해요.',
+ look:'A를 움직이며 MF와 MC 중 어느 쪽이 긴지 보세요. 둘이 같아지는 순간이 있나요?',
+ tasks:[
+  {type:'choice',q:'항상 성립하는 것은?',opts:['MF ≥ MC','MF ≤ MC','MF = MC'],ans:1,
+   explain:'측정값에서 MF가 MC보다 길어지는 경우는 없어요.'},
+  {type:'blank',q:'이유를 완성하세요.',
+   lines:['MF는 빗변 AB에 내린 {0}, MC는 빗변에 그은 {1}','점에서 직선까지 가장 짧은 선분은 수선이므로','{2} ≥ {3}'],
+   ans:['수선','중선',AM,GM],bank:['수선','중선',AM,GM,APB,GM2],
+   explain:'MF = √ab (기하평균), MC = (a + b)/2 (산술평균). 그림 하나에 산술·기하평균 부등식이 들어 있어요.'},
+  {type:'choice',q:'등호가 성립하는 때는?',opts:['a = b, AB가 x축에 수직일 때 (통경)','a = 2b일 때','AB가 x축과 평행할 때'],ans:0,
+   explain:'F와 C가 겹칠 때예요. 슬라이더를 왼쪽 끝으로 옮겨 보세요. 이때 A = (p, 2p), 1장에서 마름모가 정사각형이 되던 바로 그 점이에요!'}
+ ]},
+{ch:3,title:'성질과 이유 연결하기',fig:'fc',show:'all',meas:['a','b','gm','MC','angAMB'],
+ intro:'지금까지 발견한 성질들을 그 이유와 연결해 정리해요.',
+ tasks:[
+  {type:'match',q:'성질과 이유를 연결하세요.',
+   left:['AF = AA′','A′B′ = 2√ab','MF = √ab','MC = (a + b)/2','∠AMB = 90°','□ABCF는 마름모'],
+   right:['사다리꼴 중점연결정리','포물선의 정의','평행사변형 + 이웃한 두 변이 같음','직각삼각형 빗변의 중점은 외심','피타고라스 정리','지름에 대한 원주각'],
+   pairs:[1,4,3,0,5,2],
+   explain:'흐름: 포물선의 정의 → 피타고라스 → 이등변·엇각 → 합동 → 외심 → 높이 ≤ 중선. 그리고 1장의 마름모와 2장의 연꼴은 모두 “접선 = 수직이등분선”의 다른 얼굴이에요.'}
+ ]}
+];
+
+/* ---------- storage ---------- */
+var KEY='parabola-lab-v1', done={};
+try{done=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){done={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}}
+function isDone(si,ti){return !!(done[si]&&done[si][ti])}
+function setDone(si,ti){done[si]=done[si]||{};done[si][ti]=true;save();renderMap()}
+function stepDone(si){return STEPS[si].tasks.every(function(_,ti){return isDone(si,ti)})}
+
+/* ---------- figure ---------- */
+var svg=document.getElementById('svg'), layer=document.getElementById('layer');
+var VIEWS={rh:{xmin:-5.8,xmax:5.8,ymin:-2.1,ymax:5.4,S:42},fc:{xmin:-2.7,xmax:5.4,ymin:-4.2,ymax:5,S:52}};
+var V=VIEWS.rh, mode='rh', rhY=3.2, fcT=1.6, cur=0, showMeas=true;
+function X(x){return ((x-V.xmin)*V.S).toFixed(1)}
+function Y(y){return ((V.ymax-y)*V.S).toFixed(1)}
+function hx(h){return h?' hx':''}
+function L(p,q,c,g,h,st){return '<line x1="'+X(p.x)+'" y1="'+Y(p.y)+'" x2="'+X(q.x)+'" y2="'+Y(q.y)+'" class="ln '+c+hx(h)+'" data-g="'+g+'"'+(st?' style="'+st+'"':'')+'/>'}
+function T(p,s,dx,dy,c,g,h){return '<text x="'+(+X(p.x)+dx)+'" y="'+(+Y(p.y)+dy)+'" class="lb el '+(c||'')+hx(h)+'" data-g="'+g+'">'+s+'</text>'}
+function D(p,g,h){return '<circle cx="'+X(p.x)+'" cy="'+Y(p.y)+'" r="4.3" class="pt el'+hx(h)+'" data-g="'+g+'"/>'}
+function Poly(ps,fill,g){return '<path d="M'+ps.map(function(p){return X(p.x)+' '+Y(p.y)}).join(' L')+' Z" class="el hx" style="fill:'+fill+';stroke:none" data-g="'+g+'"/>'}
+function Circ(c,r,cl,g){return '<circle cx="'+X(c.x)+'" cy="'+Y(c.y)+'" r="'+(r*V.S).toFixed(1)+'" class="ln '+cl+' hx" style="stroke-width:1.6" data-g="'+g+'"/>'}
+function mid(p,q){return {x:(p.x+q.x)/2,y:(p.y+q.y)/2}}
+function ext(p,q,k1,k2){return [{x:p.x-k1*(q.x-p.x),y:p.y-k1*(q.y-p.y)},{x:q.x+k2*(q.x-p.x),y:q.y+k2*(q.y-p.y)}]}
+function RA(Vx,P1,P2,cl,g){
+  var sz=0.24*52/V.S;
+  function u(Q){var dx=Q.x-Vx.x,dy=Q.y-Vx.y,d=Math.hypot(dx,dy);return {x:dx/d,y:dy/d}}
+  var a=u(P1),b=u(P2);
+  return '<path d="M'+X(Vx.x+sz*a.x)+' '+Y(Vx.y+sz*a.y)+' L'+X(Vx.x+sz*(a.x+b.x))+' '+Y(Vx.y+sz*(a.y+b.y))+' L'+X(Vx.x+sz*b.x)+' '+Y(Vx.y+sz*b.y)+'" class="ln '+cl+' hx" style="stroke-width:1.6" data-g="'+g+'"/>';
+}
+function LM(p,q,s,off,c,g,h){var m=mid(p,q),dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);return T({x:m.x-dy/d*off,y:m.y+dx/d*off},s,-12,5,c,g,h)}
+function dist(p,q){return Math.hypot(p.x-q.x,p.y-q.y)}
+function ang(Vx,P1,P2){var a={x:P1.x-Vx.x,y:P1.y-Vx.y},b={x:P2.x-Vx.x,y:P2.y-Vx.y};
+  return Math.acos(Math.max(-1,Math.min(1,(a.x*b.x+a.y*b.y)/(Math.hypot(a.x,a.y)*Math.hypot(b.x,b.y)))))*180/Math.PI}
+function base(){
+  var h=[],W=(V.xmax-V.xmin)*V.S,H=(V.ymax-V.ymin)*V.S,x,y;
+  svg.setAttribute('viewBox','0 0 '+W.toFixed(0)+' '+H.toFixed(0));
+  h.push('<defs><clipPath id="clp"><rect width="'+W+'" height="'+H+'"/></clipPath></defs><g clip-path="url(#clp)">');
+  for(x=Math.ceil(V.xmin);x<=V.xmax;x++)h.push('<line x1="'+X(x)+'" y1="0" x2="'+X(x)+'" y2="'+H+'" style="stroke:var(--grid)"/>');
+  for(y=Math.ceil(V.ymin);y<=V.ymax;y++)h.push('<line x1="0" y1="'+Y(y)+'" x2="'+W+'" y2="'+Y(y)+'" style="stroke:var(--grid)"/>');
+  h.push('<line x1="0" y1="'+Y(0)+'" x2="'+W+'" y2="'+Y(0)+'" style="stroke:var(--muted);stroke-width:1.2"/>');
+  h.push('<line x1="'+X(0)+'" y1="0" x2="'+X(0)+'" y2="'+H+'" style="stroke:var(--muted);stroke-width:1.2"/>');
+  h.push('<line x1="'+X(-1)+'" y1="0" x2="'+X(-1)+'" y2="'+H+'" style="stroke:var(--red);stroke-width:1.6;opacity:.75"/>');
+  var d='';for(var i=0;i<=140;i++){var yy=V.ymin-.5+(V.ymax-V.ymin+1)*i/140;d+=(i?'L':'M')+X(yy*yy/4)+' '+Y(yy)+' '}
+  h.push('<path d="'+d+'" style="fill:none;stroke:var(--ink);stroke-width:2.4"/>');
+  h.push(T({x:-1,y:V.ymin},'x = −p',5,-8,'mu s','base'));
+  return h;
+}
+var M={};
+function drawRh(){
+  var y1=rhY,x1=y1*y1/4,h=base();
+  var Ap={x:x1,y:y1},Bp={x:-1,y:y1},Cp={x:-x1,y:0},F={x:1,y:0},P={x:0,y:y1/2},H={x:x1,y:0};
+  var cols=['rgba(21,122,115,.20)','rgba(35,53,127,.16)','rgba(181,112,15,.20)','rgba(106,63,176,.17)'];
+  h.push(Poly([Ap,P,F],cols[0],'tri4'),Poly([Ap,P,Bp],cols[1],'tri4'),Poly([Cp,P,Bp],cols[2],'tri4'),Poly([Cp,P,F],cols[3],'tri4'));
+  h.push(Poly([Ap,P,F],'var(--fill)','tri'));
+  h.push(L(Ap,H,'c-mu dash','height',true),LM(Ap,H,'y₁',-0.35,'mu s','height',true));
+  var e=ext(Cp,Ap,0.2,0.3);h.push(L(e[0],e[1],'c-red','tan'));
+  h.push(L(Bp,F,'c-violet dash','BF'));
+  h.push(L(Ap,Bp,'c-teal','sides'),L(Bp,Cp,'c-teal','sides'),L(Cp,F,'c-teal','sides'),L(F,Ap,'c-teal','sides'));
+  h.push(LM(Ap,Bp,'x₁+p',-0.45,'teal s','len',true),LM(Cp,F,'x₁+p',0.5,'teal s','len',true),LM(F,Ap,'x₁+p',-0.45,'teal s','len',true),LM(Bp,Cp,'x₁+p',-0.45,'teal s','len',true));
+  h.push(RA(P,Ap,F,'c-red','P'),D(P,'P',true),T(P,'P',-18,-6,'red','P',true));
+  [[Ap,'A',8,-8],[Bp,'B',-8,-10],[Cp,'C',-6,20],[F,'F',6,20]].forEach(function(a){h.push(D(a[0],'pts'),T(a[0],a[1],a[2],a[3],'navy','pts'))});
+  h.push('</g>');
+  h.push('<circle id="hdlring" cx="'+X(x1)+'" cy="'+Y(y1)+'" r="13"/><circle id="hdl" cx="'+X(x1)+'" cy="'+Y(y1)+'" r="24" fill="transparent"/>');
+  layer.innerHTML=h.join('');
+  var tri=Math.abs((Ap.x-F.x)*(P.y-F.y)-(P.x-F.x)*(Ap.y-F.y))/2;
+  M={x1:['x₁',x1],y1:['y₁',y1],AB:['AB',dist(Ap,Bp)],AF:['AF',dist(Ap,F)],CF:['CF',dist(Cp,F)],BC:['BC',dist(Bp,Cp)],
+    angBAF:['∠BAF',ang(Ap,Bp,F),'°'],angAPF:['∠APF',ang(P,Ap,F),'°'],Pc:['P의 좌표','(0, '+(y1/2).toFixed(2)+')'],
+    area:['□ABCF 넓이',(x1+1)*y1],triAPF:['△APF 넓이',tri]};
+}
+function drawFc(){
+  var t=fcT,t2=-1/t,h=base();
+  var Ap={x:t*t,y:2*t},Bp={x:t2*t2,y:2*t2},F={x:1,y:0},A1={x:-1,y:Ap.y},B1={x:-1,y:Bp.y},Mp={x:-1,y:(Ap.y+Bp.y)/2},C={x:(Ap.x+Bp.x)/2,y:(Ap.y+Bp.y)/2},B2={x:Ap.x,y:Bp.y};
+  var a=Ap.x+1,b=Bp.x+1,gm=Math.sqrt(a*b),am=(a+b)/2;
+  h.push(Circ(Mp,gm,'c-teal','circM'),Circ(C,am,'c-amber','circC'));
+  h.push(Poly([Ap,A1,Mp,F],'var(--fill)','kite'));
+  var e=ext(Bp,Ap,0.25,0.18);h.push(L(e[0],e[1],'c-navy','chord'));
+  h.push(L(Ap,A1,'c-navy dash','perp'),L(Bp,B1,'c-navy dash','perp'),LM(Ap,A1,'a',-0.3,'navy s','perp',true));
+  h.push(L(Bp,B2,'c-mu dash','tri',true),L(Ap,B2,'c-teal','tri',true),RA(B2,Ap,Bp,'c-mu','tri'),D(B2,'tri',true),T(B2,'B″',8,16,'mu','tri',true));
+  h.push(LM(Ap,Bp,'a+b',-0.45,'navy s','tri',true),LM(Bp,B2,'a−b',-0.35,'mu s','tri',true),LM(Ap,B2,'2√ab',-0.6,'teal s','tri',true));
+  h.push(L(F,A1,'c-teal','fab'),L(F,B1,'c-teal','fab'),RA(F,A1,B1,'c-teal','fab'),LM(Mp,A1,'√ab',-0.45,'teal s','circM',true));
+  var ta=ext(Mp,Ap,0.35,0.35),tb=ext(Mp,Bp,0.35,0.35);
+  h.push(L(ta[0],ta[1],'c-red','tan'),L(tb[0],tb[1],'c-red','tan'),RA(Mp,Ap,Bp,'c-red','raM'));
+  h.push(L(Mp,F,'c-teal','MF'),LM(Mp,F,'√ab',0.32,'teal s','MF',true),RA(F,Mp,Ap,'c-teal','raF2'));
+  h.push(L(Mp,C,'c-amber','MC',true),LM(Mp,C,'(a+b)/2',-0.3,'amber s','MC',true));
+  [[Ap,'A',8,-8],[Bp,'B',8,18],[F,'F',6,20],[A1,'A′',-24,-6],[B1,'B′',-24,16]].forEach(function(q){h.push(D(q[0],'pts'),T(q[0],q[1],q[2],q[3],'navy','pts'))});
+  h.push(D(Mp,'M',true),T(Mp,'M',-24,5,'red','M',true),D(C,'C',true),T(C,'C',8,-8,'amber','C',true));
+  h.push('</g>');
+  h.push('<circle id="hdlring" cx="'+X(Ap.x)+'" cy="'+Y(Ap.y)+'" r="13"/><circle id="hdl" cx="'+X(Ap.x)+'" cy="'+Y(Ap.y)+'" r="24" fill="transparent"/>');
+  layer.innerHTML=h.join('');
+  M={a:['a = AF',a],b:['b = BF',b],AB:['AB',a+b],BB2:['BB″',Math.abs(a-b)],AB2:['A′B′',Ap.y-Bp.y],gm:['√ab',gm],
+    MF:['MF',dist(Mp,F)],MC:['MC',dist(Mp,C)],angA1FB1:['∠A′FB′',ang(F,A1,B1),'°'],angAMB:['∠AMB',ang(Mp,Ap,Bp),'°'],
+    angAFM:['∠AFM',ang(F,Ap,Mp),'°'],m1m2:['m₁ · m₂',(1/t)*t2]};
+}
+function draw(){
+  if(mode==='rh')drawRh();else drawFc();
+  var show=STEPS[cur].show;
+  layer.querySelectorAll('[data-g]').forEach(function(el){
+    var g=el.getAttribute('data-g'),on=show==='all'||g==='base'||show.indexOf(g)>=0;
+    var h=el.classList.contains('hx');
+    el.classList.toggle('off',!on&&!h);el.classList.toggle('gone',!on&&h);
+  });
+  var box=document.getElementById('meas');
+  box.style.display=showMeas?'':'none';
+  box.innerHTML=STEPS[cur].meas.map(function(k){var m=M[k];if(!m)return'';
+    var v=typeof m[1]==='number'?(Math.abs(m[1])<.005?0:m[1]).toFixed(m[2]?1:2)+(m[2]||''):m[1];
+    return '<div><span>'+m[0]+'</span><b>'+v+'</b></div>'}).join('');
+}
+var rng=document.getElementById('rng');
+function setupRange(){
+  if(mode==='rh'){rng.min=0.8;rng.max=4.4;rng.step=0.05;rng.value=rhY;document.getElementById('rnglabel').textContent='A의 y좌표'}
+  else{rng.min=1;rng.max=2.2;rng.step=0.02;rng.value=fcT;document.getElementById('rnglabel').textContent='직선 기울이기'}
+}
+rng.addEventListener('input',function(){if(mode==='rh')rhY=+rng.value;else fcT=+rng.value;draw()});
+var dragging=false;
+svg.addEventListener('pointerdown',function(e){if(e.target.id!=='hdl')return;dragging=true;svg.setPointerCapture(e.pointerId);e.preventDefault()});
+svg.addEventListener('pointermove',function(e){
+  if(!dragging)return;
+  var pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;var q=pt.matrixTransform(svg.getScreenCTM().inverse());
+  var y=V.ymax-q.y/V.S;
+  if(mode==='rh'){y=Math.max(.8,Math.min(4.4,y));[2,4].forEach(function(s){if(Math.abs(y-s)<.08)y=s});rhY=y;rng.value=y}
+  else{var t=Math.max(1,Math.min(2.2,y/2));if(t<1.04)t=1;fcT=t;rng.value=t}
+  draw();
+});
+['pointerup','pointercancel'].forEach(function(ev){svg.addEventListener(ev,function(){dragging=false})});
+document.getElementById('mtoggle').addEventListener('click',function(){showMeas=!showMeas;this.textContent=showMeas?'숨기기':'보기';draw()});
+
+/* ---------- map ---------- */
+function renderMap(){
+  var nav=document.getElementById('map'),h='',last=0;
+  [1,2,3].forEach(function(c){
+    h+='<div class="chap"><b>'+CH[c]+'</b>';
+    STEPS.forEach(function(s,i){if(s.ch!==c)return;last++;
+      h+='<button class="dot'+(stepDone(i)?' done':'')+(i===cur?' cur':'')+'" data-i="'+i+'" aria-label="'+s.title+'" title="'+s.title+'">'+(i+1)+'</button>'});
+    h+='</div>';
+  });
+  h+='<button class="resetp" id="resetp">진행 기록 지우기</button>';
+  nav.innerHTML=h;
+  nav.querySelectorAll('.dot').forEach(function(b){b.onclick=function(){go(+b.dataset.i)}});
+  document.getElementById('resetp').onclick=function(){if(confirm('모든 단계의 풀이 기록을 지울까요?')){done={};save();go(cur)}};
+}
+
+/* ---------- tasks ---------- */
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function renderBlank(t,si,ti,box){
+  var fin=isDone(si,ti),fills=t.ans.map(function(a){return fin?a:null}),act=0;
+  var html='<p class="kind">빈칸 채우기</p><p class="q">'+t.q+'</p><div class="lines">'+t.lines.map(function(l){
+    return '<p>'+esc(l).replace(/\{(\d+)\}/g,function(_,n){return '<button class="blank" data-b="'+n+'" aria-label="빈칸 '+(+n+1)+'"></button>'})+'</p>'}).join('')+'</div>';
+  if(!fin){html+='<div class="bank">'+t.bank.map(function(c){return '<button class="chip">'+esc(c)+'</button>'}).join('')+'</div>'+
+    '<div class="acts"><button class="btn chk">확인하기</button>'+(t.hint?'<button class="btn ghost hnt">힌트</button>':'')+'<button class="btn ghost clr">지우기</button></div>'}
+  html+='<div class="fb"></div>';
+  box.innerHTML=html;
+  var blanks=box.querySelectorAll('.blank'),fb=box.querySelector('.fb');
+  function paint(){blanks.forEach(function(b,i){b.textContent=fills[i]||'\u00a0';b.classList.toggle('act',!fin&&i===act);if(fin){b.classList.add('ok')}})}
+  if(fin){paint();fb.innerHTML='<div class="explain">'+t.explain+'</div>';box.classList.add('done');return}
+  blanks.forEach(function(b,i){b.onclick=function(){if(b.classList.contains('ok'))return;act=i;paint()}});
+  box.querySelectorAll('.chip').forEach(function(c){c.onclick=function(){
+    if(act<0)return;fills[act]=c.textContent;blanks[act].classList.remove('bad');
+    var n=-1;for(var k=1;k<=fills.length;k++){var j=(act+k)%fills.length;if(!fills[j]&&!blanks[j].classList.contains('ok')){n=j;break}}
+    act=n;paint()}});
+  box.querySelector('.clr').onclick=function(){fills=fills.map(function(f,i){return blanks[i].classList.contains('ok')?f:null});blanks.forEach(function(b){b.classList.remove('bad')});act=fills.indexOf(null);paint();fb.innerHTML=''};
+  var hb=box.querySelector('.hnt');if(hb)hb.onclick=function(){fb.innerHTML='<div class="hint">'+t.hint+'</div>'};
+  box.querySelector('.chk').onclick=function(){
+    if(fills.some(function(f){return !f})){fb.innerHTML='<span class="bad">빈칸을 모두 채워 주세요.</span>';return}
+    var wrong=0;fills.forEach(function(f,i){var ok=f===t.ans[i];blanks[i].classList.toggle('ok',ok);blanks[i].classList.toggle('bad',!ok);if(!ok)wrong++});
+    if(!wrong){fin=true;act=-1;paint();box.querySelector('.bank').remove();box.querySelector('.acts').remove();
+      fb.innerHTML='<span class="ok">모두 맞았어요!</span><div class="explain">'+t.explain+'</div>';box.classList.add('done');setDone(si,ti);afterTask()}
+    else{act=Array.prototype.findIndex.call(blanks,function(b){return b.classList.contains('bad')});paint();
+      fb.innerHTML='<span class="bad">빨간 빈칸 '+wrong+'개를 다시 골라 보세요.</span>'+(t.hint?' 막히면 힌트를 눌러 보세요.':'')}
+  };
+  paint();
+}
+function renderChoice(t,si,ti,box){
+  var fin=isDone(si,ti);
+  box.innerHTML='<p class="kind">골라 보기</p><p class="q">'+t.q+'</p><div class="opts">'+t.opts.map(function(o,i){
+    return '<button class="opt'+(fin&&i===t.ans?' ok':'')+'" data-i="'+i+'">'+esc(o)+'</button>'}).join('')+'</div><div class="fb"></div>';
+  var fb=box.querySelector('.fb');
+  if(fin){fb.innerHTML='<div class="explain">'+t.explain+'</div>';box.classList.add('done');return}
+  box.querySelectorAll('.opt').forEach(function(b){b.onclick=function(){
+    if(box.classList.contains('done'))return;var i=+b.dataset.i;
+    if(i===t.ans){b.classList.add('ok');box.classList.add('done');fb.innerHTML='<span class="ok">정답!</span><div class="explain">'+t.explain+'</div>';setDone(si,ti);afterTask()}
+    else{b.classList.add('bad');fb.innerHTML='<span class="bad">다시 생각해 보세요.</span> 그림을 움직이며 측정값을 확인해 봐요.'}
+  }});
+}
+function renderMatch(t,si,ti,box){
+  var fin=isDone(si,ti),pairs=t.left.map(function(_,i){return fin?t.pairs[i]:null}),sel=null,checked=fin;
+  box.innerHTML='<p class="kind">연결하기</p><p class="q">'+t.q+'</p><p class="why" style="font-size:14px;color:var(--muted);margin:-4px 0 10px">왼쪽 하나를 누르고, 이어질 오른쪽을 누르세요.</p>'+
+    '<div class="mwrap"><svg class="mlines"></svg><div class="mcol">'+t.left.map(function(l,i){return '<button class="mi" data-s="L" data-i="'+i+'">'+esc(l)+'</button>'}).join('')+
+    '</div><div class="mcol">'+t.right.map(function(r,i){return '<button class="mi" data-s="R" data-i="'+i+'">'+esc(r)+'</button>'}).join('')+'</div></div>'+
+    (fin?'':'<div class="acts"><button class="btn chk">확인하기</button><button class="btn ghost clr">다시 하기</button></div>')+'<div class="fb"></div>';
+  var wrap=box.querySelector('.mwrap'),lines=box.querySelector('.mlines'),fb=box.querySelector('.fb');
+  var Ls=box.querySelectorAll('.mi[data-s="L"]'),Rs=box.querySelectorAll('.mi[data-s="R"]');
+  function paint(){
+    Ls.forEach(function(b,i){b.className='mi'+(pairs[i]!=null?' paired':'')+(sel&&sel.s==='L'&&sel.i===i?' sel':'')});
+    Rs.forEach(function(b,i){b.className='mi'+(pairs.indexOf(i)>=0?' paired':'')+(sel&&sel.s==='R'&&sel.i===i?' sel':'')});
+    if(checked)pairs.forEach(function(r,i){if(r==null)return;var ok=r===t.pairs[i];Ls[i].classList.add(ok?'ok':'bad');Rs[r].classList.add(ok?'ok':'bad')});
+    var wr=wrap.getBoundingClientRect(),s='';
+    pairs.forEach(function(r,i){if(r==null)return;var a=Ls[i].getBoundingClientRect(),b=Rs[r].getBoundingClientRect();
+      var x1=a.right-wr.left,y1=a.top+a.height/2-wr.top,x2=b.left-wr.left,y2=b.top+b.height/2-wr.top;
+      var col=checked?(r===t.pairs[i]?'var(--ok)':'var(--bad)'):'var(--navy)';
+      s+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" style="stroke:'+col+'"/><circle cx="'+x1+'" cy="'+y1+'" r="4" style="fill:'+col+'"/><circle cx="'+x2+'" cy="'+y2+'" r="4" style="fill:'+col+'"/>'});
+    lines.innerHTML=s;
+  }
+  box._repaint=paint;
+  if(fin){fb.innerHTML='<div class="explain">'+t.explain+'</div>';box.classList.add('done');requestAnimationFrame(paint);return}
+  function pick(s,i){
+    if(checked){checked=false;pairs=pairs.map(function(r,k){return r===t.pairs[k]?r:null});fb.innerHTML=''}
+    if(!sel||sel.s===s){sel={s:s,i:i};paint();return}
+    var li=s==='L'?i:sel.i,ri=s==='R'?i:sel.i,old=pairs.indexOf(ri);if(old>=0)pairs[old]=null;pairs[li]=ri;sel=null;paint();
+  }
+  Ls.forEach(function(b,i){b.onclick=function(){if(b.classList.contains('ok'))return;pick('L',i)}});
+  Rs.forEach(function(b,i){b.onclick=function(){if(b.classList.contains('ok'))return;pick('R',i)}});
+  box.querySelector('.clr').onclick=function(){pairs=pairs.map(function(){return null});sel=null;checked=false;fb.innerHTML='';paint()};
+  box.querySelector('.chk').onclick=function(){
+    if(pairs.some(function(r){return r==null})){fb.innerHTML='<span class="bad">왼쪽 항목을 모두 연결해 주세요.</span>';return}
+    checked=true;var wrong=pairs.filter(function(r,i){return r!==t.pairs[i]}).length;paint();
+    if(!wrong){box.querySelector('.acts').remove();fb.innerHTML='<span class="ok">모두 맞았어요!</span><div class="explain">'+t.explain+'</div>';box.classList.add('done');setDone(si,ti);afterTask();requestAnimationFrame(paint)}
+    else fb.innerHTML='<span class="bad">빨간 선 '+wrong+'개가 틀렸어요.</span> 틀린 항목을 눌러 다시 연결해 보세요.';
+  };
+  requestAnimationFrame(paint);
+}
+function afterTask(){var n=document.getElementById('nextbtn');if(n&&stepDone(cur)){n.classList.remove('ghost');n.textContent=cur<STEPS.length-1?'다음 단계로':'처음으로'}
+  var f=document.getElementById('finmsg');if(f&&stepDone(cur))f.style.display=''}
+function go(i){
+  cur=i;var s=STEPS[i];
+  if(s.fig!==mode){mode=s.fig;V=VIEWS[mode];setupRange()}
+  var m=document.getElementById('main');
+  var chIdx=STEPS.filter(function(x){return x.ch===s.ch}).indexOf(s)+1;
+  m.innerHTML='<div class="stephead"><div class="ch">'+CH[s.ch]+' · '+chIdx+'단계</div><h2>'+s.title+'</h2></div>'+
+    '<p class="intro">'+s.intro+(s.look?'<span class="look">관찰: '+s.look+'</span>':'')+'</p><div id="tasks"></div>'+
+    '<div class="finish" id="finmsg" style="display:none">이 단계를 모두 해결했어요.</div>'+
+    '<div class="nextrow"><button class="btn ghost" id="prevbtn"'+(i===0?' disabled style="visibility:hidden"':'')+'>이전 단계</button><button class="btn ghost" id="nextbtn">'+(i<STEPS.length-1?'다음 단계':'처음으로')+'</button></div>';
+  var tb=document.getElementById('tasks');
+  s.tasks.forEach(function(t,ti){var d=document.createElement('div');d.className='task';tb.appendChild(d);
+    ({blank:renderBlank,choice:renderChoice,match:renderMatch})[t.type](t,i,ti,d)});
+  document.getElementById('prevbtn').onclick=function(){go(i-1);scrollTop()};
+  document.getElementById('nextbtn').onclick=function(){go(i<STEPS.length-1?i+1:0);scrollTop()};
+  afterTask();renderMap();draw();
+  try{localStorage.setItem(KEY+'-cur',String(i))}catch(e){}
+}
+function scrollTop(){var el=document.getElementById('map');el.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+window.addEventListener('resize',function(){document.querySelectorAll('.task').forEach(function(b){if(b._repaint)b._repaint()})});
+setupRange();
+var start=0;try{start=Math.min(STEPS.length-1,Math.max(0,parseInt(localStorage.getItem(KEY+'-cur')||'0',10)||0))}catch(e){}
+go(start);
+})();
+</script>
+</body>
+</html>
